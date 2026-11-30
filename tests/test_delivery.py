@@ -3,7 +3,7 @@ import datetime
 import sys
 import os
 
-# Добавляем путь к папке src, чтобы импортировать модуль
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
 from src.Delivery  import calculate_delivery_cost
 
@@ -74,7 +74,7 @@ class TestDeliveryService(unittest.TestCase):
         cost, date = calculate_delivery_cost(3.0, 100, "опасный")
         self.assertEqual(cost, 1700)
 
-    # --- Тесты, которые УПАДУТ из-за багов в коде (для отчета) ---
+
 
     def test_express_delivery_should_increase_cost(self):
         """ЭКСПРЕСС-ТЕСТ (ОЖИДАЕТСЯ ПАДЕНИЕ): Экспресс-доставка должна увеличивать стоимость, а не уменьшать"""
@@ -91,6 +91,18 @@ class TestDeliveryService(unittest.TestCase):
         expected_date = datetime.date(2026, 9, 3) + datetime.timedelta(days=1)
         self.assertEqual(date, expected_date.strftime("%Y-%m-%d"), "Минимальный срок доставки не может быть 0 дней")
 
+    def test_invalid_weight_100kg_express(self):
+        cost, date = calculate_delivery_cost(100.0, 600, "опасный", True)
+        self.assertEqual(cost, -1)
+        self.assertEqual(date, "0000-00-00")
+
+    def  test_weight_3kg_100km_express(self):
+        cost, date = calculate_delivery_cost(3, 100, "обычный", is_express=True)
+        self.assertEqual(cost,350)
+        self.assertEqual(date, "2026-09-03")
+
 
 if __name__ == '__main__':
     unittest.main()
+
+

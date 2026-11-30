@@ -85,5 +85,13 @@ class TestValidatorModule(unittest.TestCase):
         self.assertEqual(msg, "Логин находится в чёрном списке")
 
 
+
+
+
+    def test_login(self):
+        self.assertEqual(validate_login("Admin@mail.com"),
+    "Логин находится в чёрном списке")
+
+
 if __name__ == '__main__':
     unittest.main()
