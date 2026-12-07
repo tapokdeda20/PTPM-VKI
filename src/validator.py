@@ -52,7 +52,7 @@ def validate_password(password: str, confirm: str):
     if not PASSWORD_RE.match(password):
         return "Пароль может содержать только кириллицу, цифры и спецсимволы"
     if not re.search(r"[А-ЯЁ]", password):
-        return "Пароль должен содержать хотя бы одну заглавную букву"
+        return "Пароль должен содержать хотя бы одну заглавную кириллическую букву"
     if not re.search(r"[а-яё]", password):
         return "Пароль должен содержать хотя бы одну строчную букву"
     if not re.search(r"\d", password):

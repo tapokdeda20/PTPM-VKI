@@ -4,13 +4,13 @@ from abc import ABC, abstractmethod
 class UserInput(ABC):
     @abstractmethod
     def get_data(self):
-        pass
+        pass  # pragma: no cover
 
 
 class ExternalSender(ABC):
     @abstractmethod
     def send(self, text):
-        pass
+        pass  # pragma: no cover
 
 
 class ConsoleInput(UserInput):

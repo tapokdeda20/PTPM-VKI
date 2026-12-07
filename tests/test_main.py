@@ -1,4 +1,5 @@
 import os
+import runpy
 import sqlite3
 import sys
 import tempfile
@@ -8,6 +9,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import main as app
+from src.database import RegistrationDatabase
 
 
 class TestMain(unittest.TestCase):
@@ -33,6 +35,35 @@ class TestMain(unittest.TestCase):
                 self.assertEqual(count, 1)
             finally:
                 connection.close()
+
+
+    def test_main_runs_as_script(self):
+        with tempfile.TemporaryDirectory() as folder:
+            database_path = os.path.join(folder, "test.db")
+            database = RegistrationDatabase(database_path)
+
+            try:
+                with patch("src.database.RegistrationDatabase", return_value=database), \
+                     patch("builtins.input", side_effect=[
+                         "ivan_123", "Пароль123!", "Пароль123!"
+                     ]), \
+                     patch("builtins.print") as mocked_print:
+                    runpy.run_module("main", run_name="__main__")
+
+                mocked_print.assert_any_call(
+                    "Регистрация: успешно. Логин: ivan_123. Сообщение: "
+                )
+
+                connection = sqlite3.connect(database_path)
+                try:
+                    row = connection.execute(
+                        "SELECT login, success FROM registrations"
+                    ).fetchone()
+                    self.assertEqual(row, ("ivan_123", 1))
+                finally:
+                    connection.close()
+            finally:
+                database.close()
 
 
 if __name__ == "__main__":
